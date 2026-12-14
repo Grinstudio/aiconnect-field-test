@@ -1,0 +1,16 @@
+
+## pieces of 16 characters: total ms of all checks (slowest single check) at 2000 / 4000 / 8000 / 16000 / 32000 characters
+prose only (control)                                  11 (8.1)      5 (0.3)      7 (3.1)     10 (0.4)     14 (0.4)  ok
+prose after `<a href="`  (tag never closed)           19 (0.6)     49 (0.6)    162 (1.5)    731 (4.0)   2765 (7.4)  ok
+prose after `<!--`       (comment never closed)        1 (0.1)      1 (0.0)      3 (0.0)      5 (0.3)     11 (0.3)  ok
+prose after `[terms](`   (link never closed)           1 (0.4)      2 (0.1)      2 (0.0)      4 (0.1)     10 (0.3)  ok
+prose after `<b`         (tag never closed)            9 (0.3)     42 (0.5)    134 (1.1)    599 (2.0)   2204 (4.4)  ok
+repeated `<a href=`      (worst case found)           13 (0.3)     49 (0.6)    202 (1.2)    825 (2.7)   3280 (7.3)  ok
+
+## pieces of 4 characters: total ms of all checks (slowest single check) at 2000 / 4000 / 8000 / 16000 / 32000 characters
+prose only (control)                                   1 (0.0)      3 (0.0)      6 (0.2)     12 (0.3)     31 (0.4)  ok
+prose after `<a href="`  (tag never closed)           35 (0.3)    140 (0.5)    549 (1.0)   2329 (2.7)   9241 (8.7)  ok
+prose after `<!--`       (comment never closed)        1 (0.0)      3 (0.2)      5 (0.0)     13 (0.2)     34 (0.3)  ok
+prose after `[terms](`   (link never closed)           1 (0.0)      2 (0.0)      5 (0.3)     11 (0.2)     31 (0.3)  ok
+prose after `<b`         (tag never closed)           36 (0.4)    136 (0.5)    581 (1.4)   2287 (2.2)   9302 (4.3)  ok
+repeated `<a href=`      (worst case found)           45 (0.4)    206 (0.7)    814 (1.7)   3246 (2.6)  13305 (6.8)  ok

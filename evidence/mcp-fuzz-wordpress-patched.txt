@@ -1,0 +1,114 @@
+# target http://localhost:5046/wp-json/aiconnect/v1/mcp
+
+## transport
+400    255ms  empty body                                     error -32600 "Invalid request" id=null
+400    209ms  not JSON                                       {"code":"rest_invalid_json","message":"Invalid JSON body passed.","data":{"status":400,"js
+400    189ms  JSON string                                    error -32600 "Invalid request" id=null
+400    191ms  JSON number                                    error -32600 "Invalid request" id=null
+400    200ms  JSON null                                      error -32600 "Invalid request" id=null
+400    200ms  empty object                                   error -32600 "Invalid request" id=null
+400    200ms  empty array                                    error -32600 "Invalid request" id=null
+400    199ms  batch of two                                   error -32600 "Invalid request" id=null
+400    193ms  text/plain content type                        error -32600 "Invalid request" id=null
+400    196ms  no content type                                error -32600 "Invalid request" id=null
+400    203ms  form-encoded body                              error -32600 "Invalid request" id=null
+400    204ms  UTF-8 BOM before JSON                          {"code":"rest_invalid_json","message":"Invalid JSON body passed.","data":{"status":400,"js
+400    203ms  invalid UTF-8 bytes                            {"code":"rest_invalid_json","message":"Invalid JSON body passed.","data":{"status":400,"js
+400    201ms  nesting 600 deep                               {"code":"rest_invalid_json","message":"Invalid JSON body passed.","data":{"status":400,"js
+405    213ms  GET                                            {"error":"Method not allowed"}
+405    210ms  DELETE                                         {"error":"Method not allowed"}
+404    201ms  PUT                                            {"code":"rest_no_route","message":"No route was found matching the URL and request method.
+404    199ms  PATCH                                          {"code":"rest_no_route","message":"No route was found matching the URL and request method.
+200    207ms  OPTIONS                                        {"namespace":"aiconnect/v1","methods":["POST","GET","DELETE"],"endpoints":[{"methods":["PO
+405    202ms  HEAD                                           (empty body)
+
+## envelope
+400    200ms  jsonrpc 1.0                                    error -32600 "Invalid request" id=null
+400    193ms  jsonrpc number 2                               error -32600 "Invalid request" id=null
+400    204ms  no method                                      error -32600 "Invalid request" id=null
+400    197ms  method number                                  error -32600 "Invalid request" id=null
+400    203ms  method array                                   error -32600 "Invalid request" id=null
+200    193ms  unknown method                                 error -32601 "Method not found" id=1
+200    186ms  method with traversal                          error -32601 "Method not found" id=1
+202    190ms  notification (no id)                           (empty body)
+202    194ms  tools/call as notification                     (empty body)
+200    189ms  id null                                        result keys:  id=null
+200    205ms  id string                                      result keys:  id="abc"
+200    201ms  id float                                       result keys:  id=1.5
+200    199ms  id object                                      result keys:  id={"a":[1,2]}
+200    203ms  id html string                                 result keys:  id="<img src=x onerror=alert(1)>"
+200    204ms  id 1 MB string                                 result keys:  id="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+200    189ms  params string                                  tool error: Unknown tool. id=1
+200    196ms  params list                                    tool error: Unknown tool. id=1
+200    198ms  params null                                    tool error: Unknown tool. id=1
+200    199ms  initialize, no params                          result keys: protocolVersion,capabilities,serverInfo id=1
+200    199ms  initialize, version 1999-01-01                 result keys: protocolVersion,capabilities,serverInfo id=1
+200    186ms  initialize, version array                      result keys: protocolVersion,capabilities,serverInfo id=1
+200    189ms  initialize, version number                     result keys: protocolVersion,capabilities,serverInfo id=1
+200    186ms  tools/list with cursor                         result keys: tools id=1
+200    200ms  MCP-Protocol-Version: bogus header             result keys:  id=1
+200    196ms  Origin: https://other.example                  result keys:  id=1
+
+## tools/call: name
+200    200ms  name missing                                   tool error: Unknown tool. id=1
+200    193ms  name number                                    tool error: Unknown tool. id=1
+200    188ms  name array                                     tool error: Unknown tool. id=1
+200    189ms  name unknown                                   tool error: Unknown tool. id=1
+200    188ms  name uppercase                                 tool error: Unknown tool. id=1
+200    198ms  name with trailing space                       tool error: Unknown tool. id=1
+
+## get_post: id
+200    201ms  arguments missing                              tool error: No published post or page has this id. id=1
+200    198ms  arguments string                               tool error: No published post or page has this id. id=1
+200    202ms  arguments list [5]                             tool error: No published post or page has this id. id=1
+200    202ms  id 5 (control)                                 tool ok: {"id":5,"title":"Returns and refunds","url":"http://localhost:5046/ret id=1
+200    196ms  id "5"                                         tool ok: {"id":5,"title":"Returns and refunds","url":"http://localhost:5046/ret id=1
+200    188ms  id " 5" (leading space)                        tool error: No published post or page has this id. id=1
+200    185ms  id "5abc"                                      tool error: No published post or page has this id. id=1
+200    187ms  id " 5 OR 1=1"                                 tool error: No published post or page has this id. id=1
+200    183ms  id 5.9                                         tool error: No published post or page has this id. id=1
+200    182ms  id true                                        tool error: No published post or page has this id. id=1
+200    188ms  id [5]                                         tool error: No published post or page has this id. id=1
+200    197ms  id {a:1}                                       tool error: No published post or page has this id. id=1
+200    199ms  id null                                        tool error: No published post or page has this id. id=1
+200    209ms  id 0                                           tool error: No published post or page has this id. id=1
+200    207ms  id -5                                          tool error: No published post or page has this id. id=1
+200    203ms  id 1e3                                         tool error: No published post or page has this id. id=1
+200    190ms  id "1e1"                                       tool error: No published post or page has this id. id=1
+200    196ms  id "0x5"                                       tool error: No published post or page has this id. id=1
+200    194ms  id 9007199254740993                            tool error: No published post or page has this id. id=1
+200    197ms  id 1e400 raw JSON                              tool error: No published post or page has this id. id=1
+200    189ms  id 99999999999999999999 raw JSON               tool error: No published post or page has this id. id=1
+200    213ms  extra argument post_type                       tool ok: {"id":5,"title":"Returns and refunds","url":"http://localhost:5046/ret id=1
+
+## search_posts: query and limit
+200    207ms  query missing                                  tool error: Give the words to search for in query. id=1
+200    220ms  query number 5                                 tool ok: [{"id":4,"title":"Opening hours and contacts","url":"http://localhost: id=1
+200    201ms  query true                                     tool error: Give the words to search for in query. id=1
+200    197ms  query array                                    tool error: Give the words to search for in query. id=1
+200    199ms  query object                                   tool error: Give the words to search for in query. id=1
+200    190ms  query null                                     tool error: Give the words to search for in query. id=1
+200    200ms  query spaces only                              tool error: Give the words to search for in query. id=1
+200    192ms  query NUL byte                                 tool ok: No post or page matches "refund x". Try other words. id=1
+200    200ms  query quote and backslash                      tool ok: No post or page matches "refund' OR '1'='1\". Try other words. id=1
+200    192ms  query percent and underscore                   tool ok: No post or page matches "%_%". Try other words. id=1
+200    220ms  query "-refund" (exclusion)                    tool ok: [{"id":10,"title":"Доставка по Эстонии","url":"http://localhost:5046/r id=1
+200    211ms  query html                                     tool ok: No post or page matches "<script>alert(1)</script>". Try other words. id=1
+400    199ms  query lone surrogate                           {"code":"rest_invalid_json","message":"Invalid JSON body passed.","data":{"status":400,"js
+200    200ms  query zero-width                               tool ok: No post or page matches "re​fund". Try other words. id=1
+200    201ms  query 500 words                                tool error: A query has at most 200 characters. Search for fewer words. id=1
+200    203ms  limit "3"                                      tool ok: [{"id":6,"title":"Delivery","url":"http://localhost:5046/delivery/","d id=1
+200    189ms  limit 0                                        tool ok: [{"id":6,"title":"Delivery","url":"http://localhost:5046/delivery/","d id=1
+200    200ms  limit -1                                       tool ok: [{"id":6,"title":"Delivery","url":"http://localhost:5046/delivery/","d id=1
+200    199ms  limit 1000000                                  tool ok: [{"id":6,"title":"Delivery","url":"http://localhost:5046/delivery/","d id=1
+200    195ms  limit 2.7                                      tool ok: [{"id":6,"title":"Delivery","url":"http://localhost:5046/delivery/","d id=1
+200    192ms  limit [9]                                      tool ok: [{"id":6,"title":"Delivery","url":"http://localhost:5046/delivery/","d id=1
+200    195ms  limit null                                     tool ok: [{"id":6,"title":"Delivery","url":"http://localhost:5046/delivery/","d id=1
+200    199ms  extra argument post_status                     tool ok: [{"id":6,"title":"Delivery","url":"http://localhost:5046/delivery/","d id=1
+
+## summary
+96 requests; HTTP statuses: 200 x69, 202 x2, 400 x20, 404 x2, 405 x3
+5xx or no answer: none
+answers that are not JSON: none
+
+## appended to site/debug.log during the run: 0 bytes

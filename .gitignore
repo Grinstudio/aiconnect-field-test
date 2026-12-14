@@ -1,0 +1,4 @@
+aiconnect/
+node_modules/
+site/
+*.log

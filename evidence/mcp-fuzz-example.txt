@@ -1,0 +1,63 @@
+# target http://localhost:7107/api/mcp
+
+## transport
+400     58ms  empty body                                     error -32700 "Parse error: Invalid JSON" id=null
+400      3ms  not JSON                                       error -32700 "Parse error: Invalid JSON" id=null
+400      2ms  JSON string                                    error -32700 "Parse error: Invalid JSON-RPC message" id=null
+400      2ms  JSON number                                    error -32700 "Parse error: Invalid JSON-RPC message" id=null
+400      2ms  JSON null                                      error -32700 "Parse error: Invalid JSON-RPC message" id=null
+400      2ms  empty object                                   error -32700 "Parse error: Invalid JSON-RPC message" id=null
+202      2ms  empty array                                    (empty body)
+200      2ms  batch of two                                   [{"result":{},"jsonrpc":"2.0","id":1},{"result":{},"jsonrpc":"2.0","id":2}]
+415      2ms  text/plain content type                        error -32000 "Unsupported Media Type: Content-Type must be application/json" id=null
+415      2ms  no content type                                error -32000 "Unsupported Media Type: Content-Type must be application/json" id=null
+415      1ms  form-encoded body                              error -32000 "Unsupported Media Type: Content-Type must be application/json" id=null
+200      1ms  UTF-8 BOM before JSON                          result keys:  id=1
+200      2ms  invalid UTF-8 bytes                            tool error: Unknown tool search_posts id=1
+400      2ms  nesting 600 deep                               error -32700 "Parse error: Invalid JSON-RPC message" id=null
+405      1ms  GET                                            (empty body)
+405      1ms  DELETE                                         (empty body)
+405      1ms  PUT                                            (empty body)
+405      1ms  PATCH                                          (empty body)
+403      1ms  OPTIONS                                        (empty body)
+405      2ms  HEAD                                           (empty body)
+
+## envelope
+400      1ms  jsonrpc 1.0                                    error -32700 "Parse error: Invalid JSON-RPC message" id=null
+400      2ms  jsonrpc number 2                               error -32700 "Parse error: Invalid JSON-RPC message" id=null
+400      1ms  no method                                      error -32700 "Parse error: Invalid JSON-RPC message" id=null
+400      1ms  method number                                  error -32700 "Parse error: Invalid JSON-RPC message" id=null
+400      1ms  method array                                   error -32700 "Parse error: Invalid JSON-RPC message" id=null
+200      1ms  unknown method                                 error -32601 "Method not found" id=1
+200      2ms  method with traversal                          error -32601 "Method not found" id=1
+202      1ms  notification (no id)                           (empty body)
+202      1ms  tools/call as notification                     (empty body)
+400      1ms  id null                                        error -32700 "Parse error: Invalid JSON-RPC message" id=null
+200      1ms  id string                                      result keys:  id="abc"
+400      1ms  id float                                       error -32700 "Parse error: Invalid JSON-RPC message" id=null
+400      1ms  id object                                      error -32700 "Parse error: Invalid JSON-RPC message" id=null
+200      1ms  id html string                                 result keys:  id="<img src=x onerror=alert(1)>"
+200     13ms  id 1 MB string                                 result keys:  id="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+400      1ms  params string                                  error -32700 "Parse error: Invalid JSON-RPC message" id=null
+400      1ms  params list                                    error -32700 "Parse error: Invalid JSON-RPC message" id=null
+400      1ms  params null                                    error -32700 "Parse error: Invalid JSON-RPC message" id=null
+200      1ms  initialize, no params                          error -32603 "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]" id=1
+200      1ms  initialize, version 1999-01-01                 error -32603 "[\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"capabilities\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"clientInfo\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]" id=1
+200      1ms  initialize, version array                      error -32603 "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"protocolVersion\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"capabilities\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"clientInfo\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]" id=1
+200      1ms  initialize, version number                     error -32603 "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"protocolVersion\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"capabilities\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  },\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"clientInfo\"\n    ],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]" id=1
+200      1ms  tools/list with cursor                         result keys: tools id=1
+400      1ms  MCP-Protocol-Version: bogus header             error -32000 "Bad Request: Unsupported protocol version: bogus (supported versions: 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05, 2024-10-07)" id=null
+403      1ms  Origin: https://other.example                  (empty body)
+
+## tools/call: name
+200      1ms  name missing                                   error -32603 "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]" id=1
+200      1ms  name number                                    error -32603 "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]" id=1
+200      1ms  name array                                     error -32603 "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"params\",\n      \"name\"\n    ],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]" id=1
+200      1ms  name unknown                                   tool error: Unknown tool delete_post id=1
+200      1ms  name uppercase                                 tool error: Unknown tool GET_POST id=1
+200      1ms  name with trailing space                       tool error: Unknown tool get_post  id=1
+
+## summary
+51 requests; HTTP statuses: 200 x19, 202 x3, 400 x19, 403 x2, 405 x5, 415 x3
+5xx or no answer: none
+answers that are not JSON: none

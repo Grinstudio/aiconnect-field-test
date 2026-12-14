@@ -1,0 +1,8 @@
+   13 chars -> isError=false  No post or page matches "zzqqxxnomatch". Try other words.
+  200 chars -> isError=false  No post or page matches "zzqqxxnomatch zzqqxxnomatch zzqqxxnomatch zzqqxxnomatch zzqqxxnomatch zzqqxxnomatch zzqqxxnomatch zzqqxxnomatch zzqqxxnomatch zzqqxxnomatch zzqqxxnomatch zzqqxxnomatch zzqqxxnomatch zzqqxxnomatch zzqq". Try other words.
+ 1000 chars -> isError=true  A query has at most 200 characters. Search for fewer words.
+ 1599 chars -> isError=true  A query has at most 200 characters. Search for fewer words.
+ 1600 chars -> isError=true  A query has at most 200 characters. Search for fewer words.
+ 1601 chars -> isError=true  A query has at most 200 characters. Search for fewer words.
+ 2000 chars -> isError=true  A query has at most 200 characters. Search for fewer words.
+20000 chars -> isError=true  A query has at most 200 characters. Search for fewer words.

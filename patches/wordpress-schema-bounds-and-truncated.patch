@@ -1,0 +1,74 @@
+diff --git a/integrations/wordpress/aiconnect/includes/class-aiconnect-mcp.php b/integrations/wordpress/aiconnect/includes/class-aiconnect-mcp.php
+index dbc2eca..04ae4f0 100644
+--- a/integrations/wordpress/aiconnect/includes/class-aiconnect-mcp.php
++++ b/integrations/wordpress/aiconnect/includes/class-aiconnect-mcp.php
+@@ -18,6 +18,8 @@ final class AIConnect_Mcp {
+ 	const PROTOCOL_VERSIONS = array( '2025-11-25', '2025-06-18', '2025-03-26' );
+ 
+ 	const MAX_RESULTS = 10;
++	// The longest search a tool call gives, in characters. A longer one is refused, as the schema says.
++	const MAX_QUERY = 200;
+ 	// The longest text a post gives the model, in characters.
+ 	const MAX_CONTENT   = 8000;
+ 	const EXCERPT_WORDS = 40;
+@@ -95,6 +97,7 @@ final class AIConnect_Mcp {
+ 					'properties' => array(
+ 						'query' => array(
+ 							'type'        => 'string',
++							'maxLength'   => self::MAX_QUERY,
+ 							'description' => 'The words to search for, such as a topic or a product name.',
+ 						),
+ 						'limit' => array(
+@@ -115,6 +118,8 @@ final class AIConnect_Mcp {
+ 					'properties' => array(
+ 						'id' => array(
+ 							'type'        => 'integer',
++							'minimum'     => 1,
++							'maximum'     => PHP_INT_MAX,
+ 							'description' => 'The id of the post or page.',
+ 						),
+ 					),
+@@ -137,10 +142,16 @@ final class AIConnect_Mcp {
+ 	}
+ 
+ 	private static function search_posts( array $arguments ): array {
+-		$query = trim( (string) ( $arguments['query'] ?? '' ) );
++		$given = $arguments['query'] ?? '';
++		// Only a string or a number holds words to search for: cast to a string, a list reads as the word "Array",
++		// with a PHP warning, and true as "1".
++		$query = is_string( $given ) || is_int( $given ) || is_float( $given ) ? trim( (string) $given ) : '';
+ 		if ( '' === $query ) {
+ 			return self::tool_error( 'Give the words to search for in query.' );
+ 		}
++		if ( mb_strlen( $query ) > self::MAX_QUERY ) {
++			return self::tool_error( sprintf( 'A query has at most %d characters. Search for fewer words.', self::MAX_QUERY ) );
++		}
+ 		$limit   = max( 1, min( self::MAX_RESULTS, (int) ( $arguments['limit'] ?? 5 ) ) );
+ 		$entries = self::read_posts(
+ 			array(
+@@ -156,7 +167,9 @@ final class AIConnect_Mcp {
+ 	}
+ 
+ 	private static function get_post( array $arguments ): array {
+-		$id = (int) ( $arguments['id'] ?? 0 );
++		$given = $arguments['id'] ?? 0;
++		// Only a whole number names a post: cast to one, true or a list reads as the id 1 and "5abc" as 5.
++		$id = is_int( $given ) || ( is_string( $given ) && ctype_digit( $given ) ) ? (int) $given : 0;
+ 		// WP_Query reads a p of 0 as no id at all, which would match every post.
+ 		$entries = $id > 0 ? self::read_posts( array( 'p' => $id ), array( self::class, 'full_entry' ) ) : array();
+ 		if ( ! $entries ) {
+@@ -209,7 +222,13 @@ final class AIConnect_Mcp {
+ 
+ 	private static function full_entry( WP_Post $post ): array {
+ 		$content = self::plain_text( self::shown_content( $post ) );
+-		return self::summary( $post ) + array( 'content' => mb_substr( $content, 0, self::MAX_CONTENT ) );
++		$entry   = self::summary( $post ) + array( 'content' => mb_substr( $content, 0, self::MAX_CONTENT ) );
++		if ( mb_strlen( $content ) > self::MAX_CONTENT ) {
++			// The model learns that the text stops early, so it does not answer "the page does not say" from a part.
++			$entry['truncated']     = true;
++			$entry['contentLength'] = mb_strlen( $content );
++		}
++		return $entry;
+ 	}
+ 
+ 	/**

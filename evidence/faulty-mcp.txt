@@ -1,0 +1,130 @@
+# faulty MCP server probe: @tensorpass/aiconnect core, scripted model, 127.0.0.1 only
+
+## limits of the loop
+
+### model calls a tool at every step, forever
+ending:  WalletRequestError answer_interrupted "The answer ended without any text, with the finish reason toolCalls"  [160 ms]
+model:   6 requests; tools offered 12,12,12,12,12,0; request size in chars 1745,2025,2305,2585,2865,3145
+server:  tools/list 1, tools/call 5
+results the model read last: "{\"title\":\"Returns\",\"url\":\"http://127.0.0.1:7391/returns\"}"
+
+### model writes 50 tool calls in one answer
+ending:  answered "Done."  [16 ms]
+model:   2 requests; tools offered 12,12; request size in chars 1745,12633
+server:  tools/list 1, tools/call 8
+results the model read last: "{\"title\":\"Returns\",\"url\":\"http://127.0.0.1:7391/returns\"}" | "Tool error: too many tool calls in one answer"
+
+### model calls a tool the site never offered
+ending:  answered "Done."  [6 ms]
+model:   2 requests; tools offered 12,12; request size in chars 1745,2028
+server:  tools/list 1, tools/call 0
+results the model read last: "Tool error: this tool is not available"
+
+### model sends arguments of the wrong shape
+ending:  answered "Done."  [7 ms]
+model:   2 requests; tools offered 12,12; request size in chars 1745,2380
+server:  tools/list 1, tools/call 3
+results the model read last: "{\"got\":\"not an object\"}" | "{\"got\":null}" | "{\"got\":[1,2]}"
+
+## tool results
+
+### tool returns 2 MB of text, model then calls it 4 more times
+ending:  answered "Done."  [152 ms]
+model:   6 requests; tools offered 12,12,12,12,12,0; request size in chars 1745,2001975,4002205,6002435,8002665,10002895
+server:  tools/list 1, tools/call 5
+results the model read last: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… (2000000 chars)"
+
+### tool returns 20 MB of text once
+ending:  answered "Done."  [159 ms]
+model:   2 requests; tools offered 12,12; request size in chars 1745,20001976
+server:  tools/list 1, tools/call 1
+results the model read last: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… (20000000 chars)"
+
+### tool answers HTTP 500
+ending:  answered "Sorry, the lookup failed."  [18 ms]
+model:   2 requests; tools offered 12,12; request size in chars 1745,2030
+server:  tools/list 1, tools/call 1
+results the model read last: "Tool error: Error POSTing to endpoint: Internal Server Error"
+
+### tool answers cut JSON
+ending:  answered "Sorry, the lookup failed."  [6 ms]
+model:   2 requests; tools offered 12,12; request size in chars 1745,2010
+server:  tools/list 1, tools/call 1
+results the model read last: "Tool error: Unexpected end of JSON input"
+
+### tool answers an HTML page with 200
+ending:  answered "Sorry, the lookup failed."  [5 ms]
+model:   2 requests; tools offered 12,12; request size in chars 1745,2010
+server:  tools/list 1, tools/call 1
+results the model read last: "Tool error: Unexpected content type: text/html"
+
+### tool result marked isError with an internal detail
+ending:  answered "Sorry, the lookup failed."  [5 ms]
+model:   2 requests; tools offered 12,12; request size in chars 1745,2010
+server:  tools/list 1, tools/call 1
+results the model read last: "Tool error: database is down at 10.0.0.5"
+
+### tool result without content
+ending:  answered "Done."  [5 ms]
+model:   2 requests; tools offered 12,12; request size in chars 1745,1974
+server:  tools/list 1, tools/call 1
+results the model read last: ""
+
+### tool result with a text block that has no text
+ending:  answered "Done."  [8 ms]
+model:   2 requests; tools offered 12,12; request size in chars 1745,5701
+server:  tools/list 1, tools/call 1
+results the model read last: "Tool error: Invalid result for tools/call: [\n  {\n    \"code\":… (3339 chars)"
+
+## the tool catalog
+
+### tools/list answers HTTP 500
+ending:  SdkHttpError: Error POSTing to endpoint: boom  [4 ms]
+model:   0 requests; tools offered ; request size in chars 
+server:  tools/list 1, tools/call 0
+
+### tools/list returns 3000 tools
+ending:  answered "Done."  [27 ms]
+model:   1 requests; tools offered 3000; request size in chars 1745
+server:  tools/list 1, tools/call 0
+
+### tools/list returns two tools with one name
+ending:  answered "Done."  [5 ms]
+model:   2 requests; tools offered 2,2; request size in chars 1745,2025
+server:  tools/list 1, tools/call 1
+results the model read last: "{\"title\":\"Returns\",\"url\":\"http://127.0.0.1:7391/returns\"}"
+
+### tools/list returns a 1 MB description
+ending:  answered "Done."  [14 ms]
+model:   1 requests; tools offered 1; request size in chars 1745
+server:  tools/list 1, tools/call 0
+
+### tools/list returns odd names
+ending:  answered "Done."  [4 ms]
+model:   1 requests; tools offered 2; request size in chars 1745
+server:  tools/list 1, tools/call 0
+
+## time
+
+### tool takes 5 s, visitor presses Stop after 0.5 s
+ending:  AbortError: This operation was aborted  [507 ms]
+model:   1 requests; tools offered 12; request size in chars 1745
+server:  tools/list 1, tools/call 1
+
+### tool answers under another request id, never ours
+ending:  answered "Sorry, the lookup failed."  [60010 ms]
+model:   2 requests; tools offered 12,12; request size in chars 1745,1999
+server:  tools/list 1, tools/call 1
+results the model read last: "Tool error: Request timed out"
+
+### tool opens an event stream and never answers
+ending:  answered "Sorry, the lookup failed."  [60010 ms]
+model:   2 requests; tools offered 12,12; request size in chars 1745,1995
+server:  tools/list 1, tools/call 1
+results the model read last: "Tool error: Request timed out"
+
+### tool takes 90 s, nobody presses Stop
+ending:  answered "Sorry, the lookup timed out."  [60015 ms]
+model:   2 requests; tools offered 12,12; request size in chars 1745,2002
+server:  tools/list 1, tools/call 1
+results the model read last: "Tool error: Request timed out"

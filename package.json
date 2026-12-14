@@ -1,0 +1,23 @@
+{
+  "name": "aiconnect-field-test",
+  "version": "1.0.0",
+  "description": "Reproducible probes and findings from an independent test of TensorPass AI Connect.",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "fuzz:wordpress": "node probes/mcp-fuzz.mjs wordpress --wordpress",
+    "fuzz:example": "node probes/mcp-fuzz.mjs example",
+    "fuzz:demo": "node probes/mcp-fuzz.mjs demo",
+    "wp:long-query": "node probes/wp-long-query.mjs",
+    "wp:content": "node probes/wp-content.mjs",
+    "load": "node probes/load.mjs",
+    "guard:timing": "node probes/guard-timing.mjs",
+    "guard:stream": "node probes/guard-stream.mjs",
+    "faulty-mcp": "node probes/faulty-mcp.mjs",
+    "offline": "npm run guard:stream && npm run faulty-mcp"
+  }
+}

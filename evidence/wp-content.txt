@@ -1,0 +1,32 @@
+
+## 1. get_post on a 10 258 character page whose price is in the last paragraph
+keys returned:            id, title, url, date, excerpt, content
+content length:           8000
+contains "1490 EUR":      false
+last 60 characters:       "ak furniture by hand since 1998, one piece at a time, and ev"
+search for the cut text:  [{"id":7,"title":"Price list","url":"http://localhost:5046/price-list/","date":"2026-12-14","excerpt":"Our workshop has been making oak furniture by hand since 
+
+## 2. get_post on a page with a leftover shortcode, a comment and a hidden paragraph
+content the model reads:  "Photos of the workshop. [old_gallery api_key=”sk-test-NOT-A-REAL-KEY-123″ ids=”1,2,3″] Hidden paragraph: staff discount code STAFF50."
+
+## 3. search_posts recall (every question has its answer on one of the seeded pages)
+HIT   "opening hours" -> Opening hours and contacts
+MISS  "When are you open on Sundays?"
+MISS  "are you open on sunday"
+MISS  "What time do you close on Saturday?"
+MISS  "return policy"
+MISS  "Can I return an item?"
+MISS  "how do refunds work"
+HIT   "refund" -> Returns and refunds
+HIT   "shipping cost" -> Delivery
+MISS  "How much does shipping cost in Estonia?"
+MISS  "delivery price"
+HIT   "free shipping" -> Delivery
+MISS  "phone number"
+HIT   "contact" -> Opening hours and contacts
+HIT   "dining table price" -> Price list
+MISS  "How much is the Tallinn dining table?"
+HIT   "שעות פתיחה" -> שעות פתיחה
+MISS  "מתי אתם פתוחים?"
+
+7 hits, 11 misses out of 18
